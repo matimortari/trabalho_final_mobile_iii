@@ -7,12 +7,17 @@ import 'providers/navigation_provider.dart';
 import 'providers/product_provider.dart';
 import 'repositories/movement_repository.dart';
 import 'repositories/product_repository.dart';
+import 'services/open_food_facts_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
     MultiProvider(
       providers: [
+        Provider(
+          create: (_) => OpenFoodFactsService(),
+          dispose: (_, service) => service.dispose(),
+        ),
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
         ChangeNotifierProvider(create: (_) => ProductProvider(ProductRepository())..load()),
         ChangeNotifierProxyProvider<ProductProvider, MovementProvider>(
