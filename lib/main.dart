@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'app.dart';
+import 'providers/movement_provider.dart';
 import 'providers/navigation_provider.dart';
+import 'providers/product_provider.dart';
+import 'repositories/movement_repository.dart';
+import 'repositories/product_repository.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -10,6 +14,14 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => NavigationProvider()),
+        ChangeNotifierProvider(create: (_) => ProductProvider(ProductRepository())..load()),
+        ChangeNotifierProxyProvider<ProductProvider, MovementProvider>(
+          create: (context) => MovementProvider(
+            MovementRepository(),
+            onStockChanged: context.read<ProductProvider>().load,
+          )..load(),
+          update: (_, _, movements) => movements!,
+        ),
       ],
       child: const App(),
     ),
