@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/product.dart';
+import '../models/product_info.dart';
 import '../providers/product_provider.dart';
+import '../services/open_food_facts_service.dart';
 import '../utils/constants.dart';
 import '../utils/formatters.dart';
 
@@ -44,6 +46,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late String _unit = units.contains(widget.product?.unit) ? widget.product!.unit : units.first;
   late DateTime? _expiresAt = widget.product?.expiresAt;
   bool _saving = false;
+  bool _looking = false;
 
   bool get _editing => widget.product?.id != null;
 
@@ -66,6 +69,40 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       lastDate: DateTime(now.year + 10),
     );
     if (picked != null) setState(() => _expiresAt = picked);
+  }
+
+  Future<void> _lookup() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final service = context.read<OpenFoodFactsService>();
+    FocusScope.of(context).unfocus();
+    setState(() => _looking = true);
+    ProductInfo? info;
+    String? error;
+    try {
+      info = await service.findByBarcode(_barcode.text.trim());
+    } on LookupException catch (e) {
+      error = e.message;
+    }
+    if (!mounted) return;
+    setState(() => _looking = false);
+    final found = info;
+    if (error != null) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+    } else if (found == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Produto não encontrado na base. Preencha manualmente.')),
+      );
+    } else if (_name.text.trim().isEmpty) {
+      _name.text = found.name;
+      messenger.showSnackBar(SnackBar(content: Text('Encontrado: ${found.label}')));
+    } else {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Encontrado: ${found.label}'),
+          action: SnackBarAction(label: 'Usar nome', onPressed: () => _name.text = found.name),
+        ),
+      );
+    }
   }
 
   Future<void> _save() async {
@@ -118,7 +155,21 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                 TextFormField(
                   controller: _barcode,
                   keyboardType: TextInputType.number,
-                  decoration: _decoration('Código de barras (opcional)'),
+                  decoration: _decoration('Código de barras (opcional)').copyWith(
+                    suffixIcon: _looking
+                        ? const Padding(
+                            padding: EdgeInsets.all(14),
+                            child: SizedBox.square(
+                              dimension: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        : IconButton(
+                            icon: const Icon(Icons.search),
+                            tooltip: 'Buscar dados do produto',
+                            onPressed: _lookup,
+                          ),
+                  ),
                 ),
                 _gap,
                 Row(
