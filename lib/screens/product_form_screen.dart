@@ -43,7 +43,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     text: (widget.product?.costCents ?? 0) > 0 ? formatCents(widget.product!.costCents) : '',
   );
   late String _category =
-      categories.contains(widget.product?.category) ? widget.product!.category : categories.first;
+      categories.contains(widget.product?.category) ? widget.product!.category : 'Outros';
   late String _unit = units.contains(widget.product?.unit) ? widget.product!.unit : units.first;
   late DateTime? _expiresAt = widget.product?.expiresAt;
   bool _saving = false;

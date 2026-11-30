@@ -23,7 +23,7 @@ class Product {
   final DateTime? expiresAt;
   final DateTime createdAt;
 
-  bool get isLow => quantity <= minQuantity;
+  bool get isLow => minQuantity > 0 && quantity <= minQuantity;
 
   factory Product.fromMap(Map<String, Object?> map) => Product(
         id: map['id'] as int,

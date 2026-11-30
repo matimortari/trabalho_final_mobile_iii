@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/stock_movement.dart';
 import '../repositories/movement_repository.dart';
+import '../utils/formatters.dart';
 
 class MovementProvider extends ChangeNotifier {
   MovementProvider(this._repository, {required this.onStockChanged});
@@ -33,7 +34,7 @@ class MovementProvider extends ChangeNotifier {
       await load();
       return null;
     } on InsufficientStockException catch (e) {
-      return 'Estoque insuficiente. Disponível: ${e.available}.';
+      return 'Estoque insuficiente. Disponível: ${formatQuantity(e.available)}.';
     }
   }
 }
