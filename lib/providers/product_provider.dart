@@ -13,9 +13,11 @@ class ProductProvider extends ChangeNotifier {
   String _query = '';
   bool _onlyLow = false;
   bool _loading = false;
+  String? _error;
 
   bool get loading => _loading;
   bool get onlyLow => _onlyLow;
+  String? get error => _error;
   List<Product> get all => _items;
   List<Product> get lowStock => _items.where((p) => p.isLow).toList();
 
@@ -38,8 +40,14 @@ class ProductProvider extends ChangeNotifier {
 
   Future<void> load() async {
     _loading = true;
+    _error = null;
     notifyListeners();
-    _items = await _repository.getAll();
+    try {
+      _items = await _repository.getAll();
+    } catch (_) {
+      _items = [];
+      _error = 'Não foi possível abrir o banco de dados. Tente novamente.';
+    }
     _loading = false;
     notifyListeners();
   }

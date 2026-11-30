@@ -1,6 +1,15 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
+class DatabaseOpenException implements Exception {
+  const DatabaseOpenException([this.message = 'Não foi possível abrir o banco de dados.']);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class DatabaseHelper {
   DatabaseHelper._();
 
@@ -14,13 +23,17 @@ class DatabaseHelper {
   Future<Database> get database async => _db ??= await _open();
 
   Future<Database> _open() async {
-    final path = join(await getDatabasesPath(), _name);
-    return openDatabase(
-      path,
-      version: _version,
-      onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
-      onCreate: _onCreate,
-    );
+    try {
+      final path = join(await getDatabasesPath(), _name);
+      return await openDatabase(
+        path,
+        version: _version,
+        onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+        onCreate: _onCreate,
+      );
+    } catch (_) {
+      throw const DatabaseOpenException();
+    }
   }
 
   Future<void> _onCreate(Database db, int version) async {

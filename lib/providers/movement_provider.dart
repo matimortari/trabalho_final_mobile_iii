@@ -15,7 +15,11 @@ class MovementProvider extends ChangeNotifier {
   List<StockMovement> get history => _history;
 
   Future<void> load() async {
-    _history = await _repository.history();
+    try {
+      _history = await _repository.history();
+    } catch (_) {
+      _history = [];
+    }
     notifyListeners();
   }
 
