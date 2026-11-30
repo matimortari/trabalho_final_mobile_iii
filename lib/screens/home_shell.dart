@@ -2,30 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/navigation_provider.dart';
-import 'placeholder_screen.dart';
+import 'dashboard_screen.dart';
+import 'movements_screen.dart';
+import 'products_screen.dart';
 
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
-  static const _pages = [
-    PlaceholderScreen(title: 'Home'),
-    PlaceholderScreen(title: 'List'),
-    PlaceholderScreen(title: 'Settings'),
-  ];
+  static const _titles = ['Início', 'Produtos', 'Movimentações'];
+  static const _pages = [DashboardScreen(), ProductsScreen(), MovementsScreen()];
 
   @override
   Widget build(BuildContext context) {
     final nav = context.watch<NavigationProvider>();
     return Scaffold(
-      appBar: AppBar(title: Text(_pages[nav.index].title)),
-      body: _pages[nav.index],
+      appBar: AppBar(title: Text(_titles[nav.index])),
+      body: IndexedStack(index: nav.index, children: _pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: nav.index,
         onDestinationSelected: nav.select,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.list_outlined), selectedIcon: Icon(Icons.list), label: 'List'),
-          NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Settings'),
+          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Início'),
+          NavigationDestination(icon: Icon(Icons.inventory_2_outlined), selectedIcon: Icon(Icons.inventory_2), label: 'Produtos'),
+          NavigationDestination(icon: Icon(Icons.swap_vert_outlined), selectedIcon: Icon(Icons.swap_vert), label: 'Movimentações'),
         ],
       ),
     );
