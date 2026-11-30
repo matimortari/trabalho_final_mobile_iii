@@ -7,10 +7,12 @@ import 'providers/navigation_provider.dart';
 import 'providers/product_provider.dart';
 import 'repositories/movement_repository.dart';
 import 'repositories/product_repository.dart';
+import 'services/notification_service.dart';
 import 'services/open_food_facts_service.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.instance.init();
   runApp(
     MultiProvider(
       providers: [

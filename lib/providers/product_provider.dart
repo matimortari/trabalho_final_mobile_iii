@@ -3,11 +3,14 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/product.dart';
 import '../repositories/product_repository.dart';
+import '../services/notification_service.dart';
 
 class ProductProvider extends ChangeNotifier {
-  ProductProvider(this._repository);
+  ProductProvider(this._repository, {NotificationService? notifications})
+      : _notifications = notifications ?? NotificationService.instance;
 
   final ProductRepository _repository;
+  final NotificationService _notifications;
 
   List<Product> _items = [];
   String _query = '';
@@ -47,6 +50,11 @@ class ProductProvider extends ChangeNotifier {
     } catch (_) {
       _items = [];
       _error = 'Não foi possível abrir o banco de dados. Tente novamente.';
+    }
+    if (_error == null) {
+      try {
+        await _notifications.syncAlerts(lowStock: lowStock, expiringSoon: expiringSoon);
+      } catch (_) {}
     }
     _loading = false;
     notifyListeners();

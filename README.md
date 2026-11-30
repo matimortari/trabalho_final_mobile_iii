@@ -89,3 +89,4 @@ Dados ficam no SQLite local (`sqflite`). Não há backend próprio.
 
 - **Internet** — consulta Open Food Facts
 - **Câmera** — scanner de código de barras (`mobile_scanner`)
+- **Notificações** — alertas locais de estoque baixo e validade próxima (Android 13+ pede permissão na abertura)
