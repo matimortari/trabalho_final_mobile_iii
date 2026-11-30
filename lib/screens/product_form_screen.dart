@@ -7,6 +7,7 @@ import '../providers/product_provider.dart';
 import '../services/open_food_facts_service.dart';
 import '../utils/constants.dart';
 import '../utils/formatters.dart';
+import 'barcode_scanner_screen.dart';
 
 const _gap = SizedBox(height: 16);
 
@@ -105,6 +106,15 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     }
   }
 
+  Future<void> _scan() async {
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const BarcodeScannerScreen()),
+    );
+    if (code == null || !mounted) return;
+    _barcode.text = code;
+    await _lookup();
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final provider = context.read<ProductProvider>();
@@ -164,10 +174,20 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             ),
                           )
-                        : IconButton(
-                            icon: const Icon(Icons.search),
-                            tooltip: 'Buscar dados do produto',
-                            onPressed: _lookup,
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.qr_code_scanner),
+                                tooltip: 'Escanear código de barras',
+                                onPressed: _scan,
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.search),
+                                tooltip: 'Buscar dados do produto',
+                                onPressed: _lookup,
+                              ),
+                            ],
                           ),
                   ),
                 ),
